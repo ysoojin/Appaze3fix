@@ -1,0 +1,2 @@
+# Appaze3fix
+Experimental RootHide tweak. Home-screen media volume and brightness snapshots are saved periodically and restored after SpringBoard restart. Rotation lock is cleared as in the original tweak. Set preferred volume and brightness on the Home Screen first. Private APIs and snapshot timing are unverified on iOS 17; not an exact Appaze 3 transaction rollback. Remove the old tweak before installing. Previous releases remain available.
