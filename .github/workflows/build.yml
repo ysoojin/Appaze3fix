@@ -1,0 +1,45 @@
+name: Build RootHide deb
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency:
+  group: roothide-release
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Theos
+        run: |
+          brew install ldid xz dpkg
+          git clone --recursive https://github.com/roothide/theos.git "$HOME/theos"
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+          git clone --depth 1 https://github.com/theos/sdks.git "$RUNNER_TEMP/theos-sdks"
+          mkdir -p "$HOME/theos/sdks"
+          cp -R "$RUNNER_TEMP/theos-sdks/"*.sdk "$HOME/theos/sdks/"
+      - name: Build package
+        run: |
+          make package FINALPACKAGE=1
+          ls -l packages/
+          for deb in packages/*.deb; do test "$(dpkg-deb -f "$deb" Architecture)" = iphoneos-arm64e; dpkg-deb -c "$deb"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Appaze3fix-roothide
+          path: packages/*.deb
+          if-no-files-found: error
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          version=$(dpkg-deb -f "$(find packages -name '*.deb' -print -quit)" Version)
+          tag="v${version}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" packages/*.deb --clobber
+          else
+            gh release create "$tag" packages/*.deb --target "$GITHUB_SHA" --title "Appaze3fix $version (RootHide)" --notes "RootHide package for iOS 17.0. Device compatibility is experimental and has not been verified." --prerelease
+          fi
