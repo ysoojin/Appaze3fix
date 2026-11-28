@@ -1,0 +1,9 @@
+Package: com.ysoojin.appaze3fix
+Name: Appaze3fix
+Version: 0.2.0
+Architecture: iphoneos-arm64e
+Description: Experimental restore of home-screen brightness and media volume after respring.
+Maintainer: ysoojin
+Section: Tweaks
+Depends: firmware (>= 17.0)
+Conflicts: com.ysoojin.respringrotationfix, com.local.respringrotationfix, com.ysoojin.appzae3fix
