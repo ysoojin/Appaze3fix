@@ -65,11 +65,14 @@ jobs:
           tag="v${version}"
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" "${debs[@]}" --clobber
+            # Existing releases may have been created as pre-releases.
+            # Publish as a normal release and mark it as the latest.
+            gh release edit "$tag" --draft=false --prerelease=false --latest
           else
             gh release create "$tag" "${debs[@]}" \
               --target "$GITHUB_SHA" \
               --title "Appaze3fix ${version} (RootHide)" \
               --notes "Native RootHide package for iOS 17.0. Compatibility with other systems has not been verified." \
-              --prerelease
+              --latest
           fi
           echo "Release: https://github.com/$GH_REPO/releases/tag/$tag" >> "$GITHUB_STEP_SUMMARY"
